@@ -72,7 +72,7 @@ Each build makes a new test certificate, so a newer `Klik-test.msix` needs its o
 | 3 | Hotkey (`Ctrl+Alt+K`) | Frame an area; the editor opens; the image is on the clipboard and in `Pictures\Klik` |
 | 4 | Editor: mark, text box, `G` for the gallery | All work as in the NSIS build |
 | 5 | Tray icon: left-click and the right-click menu | Screenshot, gallery, folders, feedback and Quit work |
-| 6 | Right-click the pinned taskbar icon | The jump list shows "Gallery" and opens it |
+| 6 | Right-click the pinned taskbar icon | Only Windows' own items (Klik, Unpin, Close), no "Gallery" (1.2.1) |
 | 7 | Click the pinned taskbar icon while Klik runs | A screenshot, and no second taskbar button |
 | 8 | Restart the PC and log in | Klik is in the tray with no window and no screenshot; the hotkey works. Settings > Apps > Startup lists Klik, on |
 | 9 | Claude Code: `claude mcp add --scope user klik -- "$env:LOCALAPPDATA\Microsoft\WindowsApps\klik-mcp.exe"`, then ask "What does my latest screenshot show?" | Claude describes the latest screenshot |
