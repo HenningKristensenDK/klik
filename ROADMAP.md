@@ -44,7 +44,8 @@ Klik grows one feature at a time, each as a new version. Ideas and votes: [issue
 ## Next
 - **Studio 2:** rethought around one job, from your screenshots to a finished post or deck, with Claude writing the story.
 - **0.4.0 Video of the area:** one video button (key `R`), webcam bubble, voice, 16:9, 4:5 or 1:1, MP4 to `Videos\Klik` and the clipboard.
-- **Microsoft Store:** one-click install, signed, automatic updates. Listing in English and Danish and the privacy policy are ready in `docs/store/` and `PRIVACY.md`; MSIX packaging, Windows screenshots and the submission are next.
+- **Microsoft Store:** one-click install, signed, automatic updates. Listing in English and Danish and the privacy policy are ready in `docs/store/` and `PRIVACY.md`. Every build now also makes `Klik.msix`, which starts Klik at login and keeps the Claude Code connection working (`docs/store/msix.md`). Next: a sideload test on Windows, the Partner Center identity, Windows screenshots and the submission.
+- **Start at login for the normal installer**, as the Store version already does.
 - **Studio canvas and crop:** combine screenshots on one free canvas, and crop a screenshot so app text stays readable on a phone.
 - **Step capture:** one screenshot per click, as a numbered guide.
 

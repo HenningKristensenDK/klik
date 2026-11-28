@@ -108,13 +108,21 @@ jobs:
 
       - name: Test Klik.msix (unpack, install a test-signed copy, klik-mcp alias, uninstall)
         shell: pwsh
-        run: ./app/msix/smoke-test.ps1 -Msix msix-out/Klik.msix
+        run: ./app/msix/smoke-test.ps1 -Msix msix-out/Klik.msix -SideloadOut sideload-out
 
       - uses: actions/upload-artifact@v4
         with:
           name: Klik-msix
           path: msix-out/Klik.msix
           if-no-files-found: error
+
+      # For a sideload test on a PC only (docs/store/msix.md). Never in a release.
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Klik-msix-sideload-test
+          path: sideload-out/*
+          if-no-files-found: error
+          retention-days: 14
 
       - name: Publish release
         if: startsWith(github.ref, 'refs/tags/v') || inputs.release != ''

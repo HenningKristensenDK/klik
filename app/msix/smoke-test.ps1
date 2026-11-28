@@ -3,10 +3,13 @@
 # 2. a copy signed with a throwaway test certificate installs (Add-AppxPackage);
 # 3. the klik-mcp.exe alias answers an MCP initialize over stdio;
 # 4. the package uninstalls again.
-# The certificate and the signed copy never leave the runner.
+# With -SideloadOut, the test-signed copy and the certificate's public part
+# (Klik-test.cer, no private key) are kept there for a sideload test on a PC.
+# The private key is thrown away with the runner, so nobody can sign anything
+# else with that certificate.
 #
-#   pwsh app/msix/smoke-test.ps1 -Msix msix-out/Klik.msix
-param([Parameter(Mandatory)][string]$Msix)
+#   pwsh app/msix/smoke-test.ps1 -Msix msix-out/Klik.msix -SideloadOut sideload-out
+param([Parameter(Mandatory)][string]$Msix, [string]$SideloadOut = "")
 $ErrorActionPreference = "Stop"
 $Msix = (Resolve-Path $Msix).Path
 
@@ -46,6 +49,11 @@ Copy-Item $Msix $signed
 $plain = [System.Net.NetworkCredential]::new("", $pfxPass).Password
 & $signtool sign /fd SHA256 /f $pfx /p $plain $signed
 if ($LASTEXITCODE) { throw "signtool failed ($LASTEXITCODE)" }
+if ($SideloadOut) {
+    New-Item -ItemType Directory -Force $SideloadOut | Out-Null
+    Copy-Item $signed (Join-Path $SideloadOut "Klik-test.msix")
+    Copy-Item $cer (Join-Path $SideloadOut "Klik-test.cer")
+}
 Add-AppxPackage -Path $signed
 $pkg = Get-AppxPackage -Name $id.Name
 if (-not $pkg) { throw "Klik is not installed after Add-AppxPackage" }

@@ -25,13 +25,19 @@ Folders:
 
 **Claude Desktop:** download `Klik.mcpb` from the [latest release](https://github.com/HenningKristensenDK/klik/releases/latest) and double-click it. Or: Settings > Extensions > Advanced settings > Install Extension.
 
-**Claude Code on your PC** (after installing Klik):
+**Claude Code on your PC** (after installing Klik), in PowerShell. Klik from the installer on GitHub:
 
-```
-claude mcp add --scope user klik -- "%LOCALAPPDATA%\Klik\klik-mcp.exe"
+```powershell
+claude mcp add --scope user klik -- "$env:LOCALAPPDATA\Klik\klik-mcp.exe"
 ```
 
 Check the path first: the installer is expected to put Klik in `%LOCALAPPDATA%\Klik`.
+
+Klik from the Microsoft Store (its install folder changes with each update, so it uses the alias Windows makes):
+
+```powershell
+claude mcp add --scope user klik -- "$env:LOCALAPPDATA\Microsoft\WindowsApps\klik-mcp.exe"
+```
 
 **claude.ai in a browser, the phone app, Claude Code in the cloud:** these can't reach your PC. A possible bridge (not tested) is to set the inbox folder to a OneDrive folder and read it with the Microsoft 365 connector.
 

@@ -89,11 +89,13 @@ if ($manifest -match '\{\{[A-Z_]+\}\}') { throw "Unfilled value in the manifest:
 Set-Content (Join-Path $layout "AppxManifest.xml") $manifest -Encoding utf8NoBOM
 
 # resources.pri, so Windows finds the target-size icons.
+# makepri writes UTF-16, which reads as noise in the CI log; it is shown only on failure.
 $priconfig = Join-Path $work "priconfig.xml"
-& $makepri createconfig /cf $priconfig /dq en-US /pv 10.0 /o
-if ($LASTEXITCODE) { throw "makepri createconfig failed ($LASTEXITCODE)" }
-& $makepri new /pr $layout /cf $priconfig /mn (Join-Path $layout "AppxManifest.xml") /of (Join-Path $layout "resources.pri") /o
-if ($LASTEXITCODE) { throw "makepri new failed ($LASTEXITCODE)" }
+$log = & $makepri createconfig /cf $priconfig /dq en-US /pv 10.0 /o 2>&1
+if ($LASTEXITCODE) { $log | Out-Host; throw "makepri createconfig failed ($LASTEXITCODE)" }
+$log = & $makepri new /pr $layout /cf $priconfig /mn (Join-Path $layout "AppxManifest.xml") /of (Join-Path $layout "resources.pri") /o 2>&1
+if ($LASTEXITCODE) { $log | Out-Host; throw "makepri new failed ($LASTEXITCODE)" }
+Write-Host "resources.pri built"
 
 # Pack. makeappx checks the manifest against the schema while packing.
 $outPath = [System.IO.Path]::GetFullPath((Join-Path (Get-Location) $Out))
