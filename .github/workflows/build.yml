@@ -1,6 +1,7 @@
 name: Build
 
-# Every push and pull request: test and build the Windows installer.
+# Every push and pull request: test and build the Windows installer and the
+# Microsoft Store package (Klik.msix, see docs/store/msix.md).
 # Publish a GitHub Release with the installer and the Claude extension by either
 # - running this workflow by hand (Actions > Build > Run workflow) with a version, or
 # - pushing a tag like v0.1.5.
@@ -87,6 +88,34 @@ jobs:
           path: out/*
           if-no-files-found: error
 
+      # Microsoft Store package. Unsigned: the Store signs it. The identity values
+      # come from Partner Center's Product identity page, set once as repository
+      # variables (Settings > Secrets and variables > Actions > Variables).
+      # Until then the package carries placeholders and is only good for a sideload test.
+      - name: Pack Klik.msix
+        shell: pwsh
+        env:
+          MSIX_IDENTITY_NAME: ${{ vars.MSIX_IDENTITY_NAME || 'PLACEHOLDER.Klik' }}
+          MSIX_PUBLISHER: ${{ vars.MSIX_PUBLISHER || 'CN=PLACEHOLDER-PUBLISHER' }}
+          MSIX_PUBLISHER_DISPLAY_NAME: ${{ vars.MSIX_PUBLISHER_DISPLAY_NAME || 'Real Time Project Management' }}
+          MSIX_DISPLAY_NAME: ${{ vars.MSIX_DISPLAY_NAME || 'Klik' }}
+        run: >
+          ./app/msix/pack.ps1 -Out msix-out/Klik.msix
+          -IdentityName $env:MSIX_IDENTITY_NAME
+          -Publisher $env:MSIX_PUBLISHER
+          -PublisherDisplayName $env:MSIX_PUBLISHER_DISPLAY_NAME
+          -DisplayName $env:MSIX_DISPLAY_NAME
+
+      - name: Test Klik.msix (unpack, install a test-signed copy, klik-mcp alias, uninstall)
+        shell: pwsh
+        run: ./app/msix/smoke-test.ps1 -Msix msix-out/Klik.msix
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Klik-msix
+          path: msix-out/Klik.msix
+          if-no-files-found: error
+
       - name: Publish release
         if: startsWith(github.ref, 'refs/tags/v') || inputs.release != ''
         uses: softprops/action-gh-release@v2
@@ -95,4 +124,6 @@ jobs:
           target_commitish: ${{ github.sha }}
           name: Klik ${{ inputs.release != '' && format('v{0}', inputs.release) || github.ref_name }}
           generate_release_notes: true
-          files: out/*
+          files: |
+            out/*
+            msix-out/Klik.msix

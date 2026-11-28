@@ -56,8 +56,15 @@ static CAPTURE_ON_READY: AtomicBool = AtomicBool::new(false);
 static RETURN_TO_STUDIO: AtomicBool = AtomicBool::new(false);
 
 /// The app id the installer puts on Klik's shortcuts, so the jump list and
-/// Studio's taskbar button belong to the pinned Klik icon.
+/// Studio's taskbar button belong to the pinned Klik icon. Only for the NSIS
+/// install: the Microsoft Store (MSIX) install gets its app id from the package
+/// (`PackageFamilyName!Klik`), and Windows hides the jump list of a packaged app
+/// that sets its own id (Microsoft Learn, "Prepare to package a desktop
+/// application", items 7 and 20).
 const APP_ID: &str = "dk.rtpm.klik";
+
+/// Set at start when Klik runs from its MSIX package (Microsoft Store install).
+static PACKAGED: AtomicBool = AtomicBool::new(false);
 
 /// Hotkeys to try, in order. The first one no other program owns wins.
 /// PrtScn is left alone on purpose: Snagit and Windows' Snipping Tool use it.
@@ -1042,7 +1049,11 @@ fn set_jump_list(da: bool) -> windows::core::Result<()> {
         let _ = CoInitializeEx(None, COINIT_APARTMENTTHREADED);
         let exe = HSTRING::from(std::env::current_exe().unwrap_or_default().as_os_str());
         let list: ICustomDestinationList = CoCreateInstance(&DestinationList, None, CLSCTX_INPROC_SERVER)?;
-        list.SetAppID(&HSTRING::from(APP_ID))?;
+        // A packaged Klik must not name an app id: Windows takes the package's.
+        // Its links may point at the absolute path of klik.exe in the package.
+        if !PACKAGED.load(Ordering::SeqCst) {
+            list.SetAppID(&HSTRING::from(APP_ID))?;
+        }
         let mut slots = 0u32;
         let _removed: IObjectArray = list.BeginList(&mut slots)?;
         let tasks: IObjectCollection = CoCreateInstance(&EnumerableObjectCollection, None, CLSCTX_INPROC_SERVER)?;
@@ -1087,8 +1098,49 @@ fn set_jump_list(da: bool) -> windows::core::Result<()> {
 #[cfg(windows)]
 fn set_app_id() {
     use windows::core::HSTRING;
+    if PACKAGED.load(Ordering::SeqCst) {
+        return; // the package's app id applies; see APP_ID
+    }
     unsafe {
         let _ = windows::Win32::UI::Shell::SetCurrentProcessExplicitAppUserModelID(&HSTRING::from(APP_ID));
+    }
+}
+
+/// Klik from the Microsoft Store runs as an MSIX package. Returns (packaged,
+/// started at login). Start at login is the package's startup task, which
+/// starts klik.exe with no arguments, so Windows' activation kind tells it
+/// apart from a click on the Start menu (Microsoft Learn, "Get activation info
+/// for packaged apps", Windows 10 1809 and later). Windows hands that over only
+/// once, so this runs once, first thing. A worker thread with its own COM
+/// apartment keeps the main thread free for the window code.
+#[cfg(windows)]
+fn package_start() -> (bool, bool) {
+    std::thread::spawn(|| {
+        use windows::ApplicationModel::Activation::ActivationKind;
+        use windows::ApplicationModel::{AppInstance, Package};
+        use windows::Win32::System::Com::{CoInitializeEx, COINIT_MULTITHREADED};
+        unsafe {
+            let _ = CoInitializeEx(None, COINIT_MULTITHREADED);
+        }
+        if Package::Current().is_err() {
+            return (false, false); // the NSIS install, or a dev build
+        }
+        let at_login = AppInstance::GetActivatedEventArgs()
+            .and_then(|a| a.Kind())
+            .map_or(false, |k| k == ActivationKind::StartupTask);
+        (true, at_login)
+    })
+    .join()
+    .unwrap_or((false, false))
+}
+
+/// What the first start does, from its arguments, the welcome marker and
+/// whether Windows started it at login (the MSIX startup task).
+fn first_launch<S: AsRef<str>>(args: &[S], welcomed: bool, at_login: bool) -> Launch {
+    if at_login {
+        Launch::Quiet
+    } else {
+        with_welcome(launch_kind(args), args.len() <= 1, welcomed)
     }
 }
 
@@ -1125,6 +1177,21 @@ mod studio_tests {
         // An explicit --shot or a start at login is never turned into the gallery.
         assert_eq!(with_welcome(Launch::Shot, false, false), Launch::Shot);
         assert_eq!(with_welcome(Launch::Quiet, false, false), Launch::Quiet);
+    }
+
+    #[test]
+    fn msix_start_at_login_stays_quiet() {
+        // The MSIX startup task starts klik.exe with no arguments: never a
+        // screenshot or the gallery, even before the first welcome.
+        assert_eq!(first_launch(&["klik.exe"], false, true), Launch::Quiet);
+        assert_eq!(first_launch(&["klik.exe"], true, true), Launch::Quiet);
+        // A click on the Start menu entry behaves as before.
+        let plain = if SHOW_STUDIO { Launch::Studio } else { Launch::Shot };
+        assert_eq!(first_launch(&["klik.exe"], true, false), plain);
+        assert_eq!(first_launch(&["klik.exe", "--background"], false, false), Launch::Quiet);
+        if !SHOW_STUDIO {
+            assert_eq!(first_launch(&["klik.exe"], false, false), Launch::Studio);
+        }
     }
 
     #[test]
@@ -1289,9 +1356,14 @@ pub fn run() {
     // gallery and a Screenshot button are. `--shot` (the jump list) takes a
     // screenshot. Started at login (`--background`) stays quiet.
     let args: Vec<String> = std::env::args().collect();
+    #[cfg(windows)]
+    let (packaged, at_login) = package_start();
+    #[cfg(not(windows))]
+    let (packaged, at_login) = (false, false);
+    PACKAGED.store(packaged, Ordering::SeqCst);
     let marker = welcome_marker();
     let welcomed = marker.as_ref().map_or(true, |m| m.exists());
-    let first = with_welcome(launch_kind(&args), args.len() <= 1, welcomed);
+    let first = first_launch(&args, welcomed, at_login);
     if !welcomed {
         if let Some(m) = &marker {
             if let Some(dir) = m.parent() {
