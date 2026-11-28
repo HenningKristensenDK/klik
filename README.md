@@ -46,7 +46,7 @@ Download `Klik.mcpb` from the [latest release](https://github.com/HenningKristen
 
 ## Privacy
 
-Klik sends nothing anywhere. Screenshots stay on your PC. Claude only sees a screenshot when you ask it to, through the extension you installed.
+Klik sends nothing anywhere. Screenshots stay on your PC. Claude only sees a screenshot when you ask it to, through the extension you installed. The full policy is in [PRIVACY.md](PRIVACY.md).
 
 ## Install notes
 

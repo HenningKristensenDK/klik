@@ -1,0 +1,122 @@
+<!doctype html>
+<!--
+  A sample page to take Klik's Store screenshots on (see screenshots.md).
+  Sample data only. Open in Edge, press F11. Add ?da for Danish.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Northfield solar park</title>
+<style>
+  :root { --ink: #15162b; --muted: #5b5d78; --line: #e6e6f0; --bg: #f4f5f9; --accent: #0f766e; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 16px/1.45 "Segoe UI", system-ui, sans-serif; color: var(--ink); background: var(--bg); }
+  header { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; gap: 24px; padding: 0 48px; height: 64px; background: #1e293b; color: #fff; }
+  header b { font-size: 18px; }
+  header nav { display: flex; gap: 20px; color: #cbd5e1; font-size: 15px; }
+  header .who { margin-left: auto; color: #cbd5e1; font-size: 14px; }
+  main { padding: 40px 48px 80px; max-width: 1600px; margin: 0 auto; }
+  h1 { margin: 0 0 4px; font-size: 28px; }
+  .sub { color: var(--muted); margin: 0 0 28px; }
+  .grid { display: grid; grid-template-columns: 1.3fr 1fr 1fr; gap: 24px; }
+  .card { background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 24px; }
+  .card h2 { margin: 0 0 16px; font-size: 18px; }
+  .flow { display: flex; align-items: center; gap: 14px; margin: 12px 0 20px; }
+  .step { flex: 1; text-align: center; padding: 18px 8px; border-radius: 8px; border: 1px solid var(--line); background: #f8fafc; }
+  .step span { display: block; font-size: 13px; color: var(--muted); }
+  .step button { margin-top: 10px; padding: 8px 18px; border: 0; border-radius: 6px; background: var(--accent); color: #fff; font: inherit; font-size: 14px; }
+  .arrow { color: #94a3b8; font-size: 22px; }
+  table { width: 100%; border-collapse: collapse; font-size: 15px; }
+  td, th { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--line); }
+  th { color: var(--muted); font-weight: 600; font-size: 13px; }
+  td.n { text-align: right; font-variant-numeric: tabular-nums; }
+  .photos { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .photo { height: 96px; border-radius: 6px; background: linear-gradient(160deg, #93c5fd, #1e3a8a 55%, #14532d 56%, #65a30d); }
+  .photo:nth-child(2) { background: linear-gradient(170deg, #bae6fd, #64748b 60%, #a16207 61%, #78350f); }
+  .photo:nth-child(3) { background: linear-gradient(150deg, #e0f2fe, #475569 50%, #3f6212 51%, #84cc16); }
+  .photo:nth-child(4) { background: linear-gradient(175deg, #c7d2fe, #334155 65%, #57534e 66%, #a8a29e); }
+  .register { margin-top: 40px; }
+  .register h2 { font-size: 20px; }
+  .register td.sec { background: #eef2ff; font-weight: 600; color: #312e81; }
+  .tag { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 12px; background: #ecfdf5; color: #065f46; }
+  .tag.open { background: #fef3c7; color: #92400e; }
+  footer { color: var(--muted); font-size: 13px; padding: 24px 48px; }
+</style>
+</head>
+<body>
+<header><b data-t="park"></b><nav><span data-t="nav1"></span><span data-t="nav2"></span><span data-t="nav3"></span></nav><span class="who" data-t="sample"></span></header>
+<main>
+  <h1 data-t="title"></h1>
+  <p class="sub" data-t="subtitle"></p>
+  <div class="grid">
+    <section class="card">
+      <h2 data-t="flowH"></h2>
+      <div class="flow">
+        <div class="step"><b data-t="s1"></b><span data-t="s1d"></span><button data-t="s1b"></button></div>
+        <div class="arrow">→</div>
+        <div class="step"><b data-t="s2"></b><span data-t="s2d"></span><button data-t="s2b"></button></div>
+        <div class="arrow">→</div>
+        <div class="step"><b data-t="s3"></b><span data-t="s3d"></span><button data-t="s3b"></button></div>
+      </div>
+      <table>
+        <tr><th data-t="docH"></th><th data-t="revH"></th><th data-t="stH"></th></tr>
+        <tr><td>NF-EL-0112</td><td>C</td><td><span class="tag" data-t="ok"></span></td></tr>
+        <tr><td>NF-CV-0045</td><td>B</td><td><span class="tag open" data-t="open"></span></td></tr>
+        <tr><td>NF-ST-0230</td><td>A</td><td><span class="tag open" data-t="open"></span></td></tr>
+      </table>
+    </section>
+    <section class="card">
+      <h2 data-t="budgetH"></h2>
+      <table>
+        <tr><td data-t="b1"></td><td class="n">48.0</td></tr>
+        <tr><td data-t="b2"></td><td class="n">29.3</td></tr>
+        <tr><td data-t="b3"></td><td class="n">49.1</td></tr>
+        <tr><td data-t="b4"></td><td class="n">-1.1</td></tr>
+      </table>
+      <p class="sub" style="margin:12px 0 0" data-t="unit"></p>
+    </section>
+    <section class="card">
+      <h2 data-t="photosH"></h2>
+      <div class="photos"><div class="photo"></div><div class="photo"></div><div class="photo"></div><div class="photo"></div></div>
+    </section>
+  </div>
+  <section class="card register">
+    <h2 data-t="regH"></h2>
+    <table id="reg"></table>
+  </section>
+</main>
+<footer data-t="foot"></footer>
+<script>
+const da = new URLSearchParams(location.search).has("da");
+const T = da ? {
+  park: "Nordmark solcellepark", nav1: "Oversigt", nav2: "Dokumenter", nav3: "Grænseflader", sample: "Eksempeldata",
+  title: "Projektstatus, uge 48", subtitle: "Byggefase 2 af 3",
+  flowH: "Godkendelsesflow", s1: "1. Indsend", s1d: "Entreprenør", s1b: "Indsend", s2: "2. Gennemse", s2d: "Bygherre", s2b: "Gennemse", s3: "3. Godkend", s3d: "Projektleder", s3b: "Godkend",
+  docH: "Dokument", revH: "Rev.", stH: "Status", ok: "Godkendt", open: "Afventer",
+  budgetH: "Budget", b1: "Budget", b2: "Forbrugt", b3: "Prognose", b4: "Afvigelse", unit: "Mio. kr.",
+  photosH: "Fotos fra pladsen", regH: "Grænsefladeregister", descH: "Beskrivelse", sec: "Afsnit", entry: "Kabelindføring", owner: "ansvarlig: entreprenør",
+  foot: "Eksempeldata til Klik's Store-billeder. Ingen rigtige projekter eller personer."
+} : {
+  park: "Northfield solar park", nav1: "Overview", nav2: "Documents", nav3: "Interfaces", sample: "Sample data",
+  title: "Project status, week 48", subtitle: "Construction phase 2 of 3",
+  flowH: "Approval flow", s1: "1. Submit", s1d: "Contractor", s1b: "Submit", s2: "2. Review", s2d: "Client", s2b: "Review", s3: "3. Approve", s3d: "Project manager", s3b: "Approve",
+  docH: "Document", revH: "Rev.", stH: "Status", ok: "Approved", open: "Waiting",
+  budgetH: "Budget", b1: "Budget", b2: "Spent", b3: "Forecast", b4: "Variance", unit: "EUR million",
+  photosH: "Site photos", regH: "Interface register", descH: "Description", sec: "Section", entry: "Cable entry detail", owner: "owner: contractor",
+  foot: "Sample data for Klik's Store screenshots. No real projects or people."
+};
+document.documentElement.lang = da ? "da" : "en";
+document.title = T.park;
+if (da) document.querySelectorAll("td.n").forEach((e) => (e.textContent = e.textContent.replace(".", ",")));
+document.querySelectorAll("[data-t]").forEach((e) => (e.textContent = T[e.dataset.t]));
+const rows = [`<tr><th>ID</th><th>${T.descH}</th><th>${T.stH}</th></tr>`];
+for (let i = 1; i <= 160; i++) {
+  if (i % 25 === 1) rows.push(`<tr><td class="sec" colspan="3">${T.sec} ${Math.ceil(i / 25)}</td></tr>`);
+  const open = i % 7 === 0;
+  rows.push(`<tr><td>IF-${String(i).padStart(4, "0")}</td><td>${T.entry}, ${T.owner} ${i % 3 ? "A" : "B"}</td><td><span class="tag${open ? " open" : ""}">${open ? T.open : T.ok}</span></td></tr>`);
+}
+document.getElementById("reg").innerHTML = rows.join("");
+</script>
+</body>
+</html>

@@ -153,7 +153,7 @@ Priority: **Must** = MVP, **Should** = next release, **Could** = later.
 | Channel | Status |
 |---|---|
 | Windows installer built by GitHub Actions, published as a GitHub Release on each version tag, current user only, no admin rights | Built. First build succeeded 2026.11.13; installer not yet tried on a PC |
-| Microsoft Store (free registration, Microsoft signs the app, no SmartScreen warning) | Planned. Tauri does not produce MSIX by itself; the packaging step is not yet tested. |
+| Microsoft Store (free registration, Microsoft signs the app, no SmartScreen warning) | Planned. Tauri does not produce MSIX by itself; the packaging step is not yet tested. Listing text, screenshot plan and privacy policy are written (`docs/store/`, `PRIVACY.md`, 2026.11.28); not submitted. |
 | Chrome Web Store browser extension | **Dropped** 2026.11.15: Klik is a standalone desktop app |
 
 ### F13. Claude can read Klik (MCP server): Should, Built
