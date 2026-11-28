@@ -20,13 +20,14 @@ Everything else is a default you may change, saying why.
   - Editor: `cd app && npm run build && npx vite preview`, then drive it with Playwright. `bridge.ts` serves a demo desktop outside Tauri.
   - Rust: `cargo check --target x86_64-pc-windows-msvc` in `app/src-tauri` (needs a stub file at `app/src-tauri/binaries/klik-mcp-x86_64-pc-windows-msvc.exe`), and `cargo test` in `mcp`.
   - The Windows installer is built by `.github/workflows/build.yml` on every push.
-- Release: bump the version in `app/package.json`, `app/src-tauri/tauri.conf.json` and `app/src-tauri/Cargo.toml`, merge, then run the Build workflow by hand on `main` with `release` = `X.Y.Z` (cloud sessions cannot push tags; a `vX.Y.Z` tag works too). The build publishes a GitHub Release with `Klik-setup.exe` (the README download link) and `Klik.mcpb`.
+- Release: bump the version in `app/package.json`, `app/src-tauri/tauri.conf.json` and `app/src-tauri/Cargo.toml`, merge, then run the Build workflow by hand on `main` with `release` = `X.Y.Z` (cloud sessions cannot push tags; a `vX.Y.Z` tag works too). The build publishes a GitHub Release with `Klik-setup.exe` (the README download link), `Klik.mcpb` and `Klik.msix` (for the Microsoft Store, `docs/store/msix.md`).
 
 ## Where things are
 
 - `app/src/`: editor (`Overlay.tsx`), shapes and export (`draw.ts`), Tauri calls and demo desktop (`bridge.ts`), texts (`i18n.ts`).
 - `app/src/studio/`: Klik Studio window (`Studio.tsx`), slide drawing and brand checks (`render.ts`, RTPM content brand tokens), PDF/PNG export, file access (`io.ts`).
 - `app/src-tauri/src/lib.rs`: hotkey, capture of the monitor under the mouse, clipboard and file, tray menu, and Studio's file access (read captures and drafts, write exports).
+- `app/msix/`: the Microsoft Store package: manifest, `pack.ps1` (builds `Klik.msix` in CI) and `smoke-test.ps1` (installs it on the runner).
 - `mcp/`: the MCP server Claude uses (`store.rs` holds the tested file logic).
 - `docs/SPEC.md`: what Klik should do, with pass tests. `ROADMAP.md`: what comes next.
 

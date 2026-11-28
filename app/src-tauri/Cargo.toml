@@ -23,9 +23,12 @@ sys-locale = "0.3"
 serde = { version = "1", features = ["derive"] }
 
 # The taskbar jump list (right-click on the Klik icon) and the app id; for the
-# long screenshot, the wheel sent to the window below and capture exclusion.
+# long screenshot, the wheel sent to the window below and capture exclusion;
+# ApplicationModel: package identity and start at login in the MSIX install.
 [target.'cfg(windows)'.dependencies]
 windows = { version = "0.62", features = [
+  "ApplicationModel",
+  "ApplicationModel_Activation",
   "Foundation",
   "UI_Shell",
   "Win32_Foundation",

@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Klik as an MSIX package for the Microsoft Store. app/msix/pack.ps1 fills the
+  {{...}} values and builds Klik.msix; see docs/store/msix.md.
+  Identity Name, Publisher and PublisherDisplayName must match Partner Center's
+  Product identity page; they come from repository variables, never from here.
+-->
+<Package
+  xmlns="http://schemas.microsoft.com/appx/manifest/foundation/windows10"
+  xmlns:uap="http://schemas.microsoft.com/appx/manifest/uap/windows10"
+  xmlns:uap3="http://schemas.microsoft.com/appx/manifest/uap/windows10/3"
+  xmlns:desktop="http://schemas.microsoft.com/appx/manifest/desktop/windows10"
+  xmlns:rescap="http://schemas.microsoft.com/appx/manifest/foundation/windows10/restrictedcapabilities"
+  IgnorableNamespaces="uap uap3 desktop rescap">
+
+  <Identity
+    Name="{{IDENTITY_NAME}}"
+    Publisher="{{PUBLISHER}}"
+    Version="{{VERSION}}"
+    ProcessorArchitecture="x64" />
+
+  <Properties>
+    <DisplayName>{{DISPLAY_NAME}}</DisplayName>
+    <PublisherDisplayName>{{PUBLISHER_DISPLAY_NAME}}</PublisherDisplayName>
+    <Logo>Assets\StoreLogo.png</Logo>
+  </Properties>
+
+  <!-- 1809: the oldest Windows where a packaged desktop app can read its activation kind (start at login). -->
+  <Dependencies>
+    <TargetDeviceFamily Name="Windows.Desktop" MinVersion="10.0.17763.0" MaxVersionTested="10.0.26100.0" />
+  </Dependencies>
+
+  <Resources>
+    <Resource Language="en-US" />
+    <Resource Language="da-DK" />
+  </Resources>
+
+  <Applications>
+    <!-- Klik itself. Its app id is PackageFamilyName!Klik; lib.rs leaves the id to Windows when packaged. -->
+    <Application Id="Klik" Executable="klik.exe" EntryPoint="Windows.FullTrustApplication">
+      <uap:VisualElements
+        DisplayName="{{DISPLAY_NAME}}"
+        Description="Screenshots with fewer clicks"
+        BackgroundColor="transparent"
+        Square150x150Logo="Assets\Square150x150Logo.png"
+        Square44x44Logo="Assets\Square44x44Logo.png">
+        <uap:DefaultTile Square71x71Logo="Assets\Square71x71Logo.png" />
+      </uap:VisualElements>
+      <Extensions>
+        <!-- Start at login, so the hotkey works after a restart. On after the first start;
+             the user turns it off in Settings > Apps > Startup or Task Manager. -->
+        <desktop:Extension Category="windows.startupTask" Executable="klik.exe" EntryPoint="Windows.FullTrustApplication">
+          <desktop:StartupTask TaskId="KlikAtLogin" Enabled="true" DisplayName="{{DISPLAY_NAME}}" />
+        </desktop:Extension>
+      </Extensions>
+    </Application>
+
+    <!-- klik-mcp.exe for Claude Code. Not in the Start menu; the alias puts klik-mcp.exe in
+         %LOCALAPPDATA%\Microsoft\WindowsApps, a path that survives updates. -->
+    <Application Id="KlikMcp" Executable="klik-mcp.exe" EntryPoint="Windows.FullTrustApplication">
+      <uap:VisualElements
+        DisplayName="Klik for Claude"
+        Description="Lets Claude read Klik screenshots and the handoff inbox"
+        BackgroundColor="transparent"
+        Square150x150Logo="Assets\Square150x150Logo.png"
+        Square44x44Logo="Assets\Square44x44Logo.png"
+        AppListEntry="none" />
+      <Extensions>
+        <uap3:Extension Category="windows.appExecutionAlias" Executable="klik-mcp.exe" EntryPoint="Windows.FullTrustApplication">
+          <uap3:AppExecutionAlias>
+            <desktop:ExecutionAlias Alias="klik-mcp.exe" />
+          </uap3:AppExecutionAlias>
+        </uap3:Extension>
+      </Extensions>
+    </Application>
+  </Applications>
+
+  <Capabilities>
+    <rescap:Capability Name="runFullTrust" />
+  </Capabilities>
+</Package>

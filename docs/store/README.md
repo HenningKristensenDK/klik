@@ -11,6 +11,7 @@ Everything Partner Center asks for, in English and Danish, for Ranjith to paste.
 | `drafts/` | Draft mock-ups from the browser demo. Not Windows screenshots; do not upload |
 | `logos/` | Store logo images (see below) |
 | `check.py` | Checks every field against Partner Center's limits |
+| `msix.md` | The MSIX package CI builds: sideload test, what to check, what Ranjith enters in Partner Center |
 | `../../PRIVACY.md` | The privacy policy, English and Danish |
 
 ## Check the limits
@@ -38,4 +39,6 @@ Known limit: the navy mark on a transparent background is hard to see on the Sto
 - [ ] This PR merged, so the privacy policy URL works.
 - [ ] Windows screenshots taken per `screenshots.md`, both languages.
 - [ ] Placeholders filled: company phone and address, support email if wanted, CVR in `PRIVACY.md`.
+- [ ] Sideload test of `Klik.msix` passed on Windows (`msix.md`, What to check).
+- [ ] Partner Center identity set as repository variables and a release built with it (`msix.md`).
 - [ ] If the Claude extension (`klik-mcp`) is not tested with the Store install, nothing in the listing promises it; only `PRIVACY.md` mentions it, as optional.

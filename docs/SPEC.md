@@ -141,7 +141,7 @@ Priority: **Must** = MVP, **Should** = next release, **Could** = later.
 - Klik runs in the system tray. Left-click opens Klik Studio (Built, 0.2.4): screenshots start from the hotkey, so the icon is the way into Studio. The tooltip names both. The right-click menu has "Take screenshot", Studio, the folders and "Quit" (Built).
 - Taskbar icon (Built, 0.2.5, untested on Windows): a click opens Klik Studio. Right-click shows a jump list with "Take screenshot" (`klik.exe --shot`) and "Klik Studio" (`--studio`), which works while Klik is closed too. Reason: users who do not know the hotkey must reach both, and Studio must open without a screenshot first (Henning 2026.11.18).
 - Not built: a window with the two choices on mouse-over. A pinned icon with no open window gives Klik no hover event, and Windows' own preview shows only for open windows, after its own delay. A window that opens on hover would also pop up by accident.
-- Starts with Windows (Planned).
+- Starts with Windows: Built for the Microsoft Store (MSIX) install, untested on Windows. The package's startup task starts Klik at login once the user has started it one time; Klik reads Windows' activation kind and stays quiet in the tray (no screenshot, no gallery). On by default, because the hotkey only works while Klik runs; the user turns it off in Settings > Apps > Startup. The NSIS install: Planned.
 - Only one copy runs at a time. Starting it again triggers a capture (Built).
 
 ### F11b. Send feedback: Should, Built 0.3.3
@@ -153,7 +153,7 @@ Priority: **Must** = MVP, **Should** = next release, **Could** = later.
 | Channel | Status |
 |---|---|
 | Windows installer built by GitHub Actions, published as a GitHub Release on each version tag, current user only, no admin rights | Built. First build succeeded 2026.11.13; installer not yet tried on a PC |
-| Microsoft Store (free registration, Microsoft signs the app, no SmartScreen warning) | Planned. Tauri does not produce MSIX by itself; the packaging step is not yet tested. Listing text, screenshot plan and privacy policy are written (`docs/store/`, `PRIVACY.md`, 2026.11.28); not submitted. |
+| Microsoft Store (free registration, Microsoft signs the app, no SmartScreen warning) | MSIX package Built in CI (2026.11.28): every build makes `Klik.msix` with `makeappx` (`app/msix/`), installs a test-signed copy on the runner and checks the `klik-mcp.exe` alias; attached to the GitHub Release. Untested on a Windows PC by a person; identity values from Partner Center not yet set (placeholders). How to test and submit: `docs/store/msix.md`. Listing text, screenshot plan and privacy policy are written (`docs/store/`, `PRIVACY.md`); not submitted. The NSIS installer stays as it is. |
 | Chrome Web Store browser extension | **Dropped** 2026.11.15: Klik is a standalone desktop app |
 
 ### F13. Claude can read Klik (MCP server): Should, Built
@@ -168,6 +168,7 @@ Klik ships a small local MCP server (`klik-mcp.exe`), so Claude can use Klik's o
 | `klik_screenshot` (Could, Planned) | A new screenshot of the screen under the mouse. Klik shows a visible notice when it happens. |
 
 - Read-only by default. It reads Klik's own folders and works even when the Klik app is closed.
+- Where it is: the NSIS install puts it next to `klik.exe` in `%LOCALAPPDATA%\Klik`. The Microsoft Store install keeps it in a versioned folder that changes with each update, so the package gives it the alias `%LOCALAPPDATA%\Microsoft\WindowsApps\klik-mcp.exe` for Claude Code (Built in CI, which checks the alias answers an MCP `initialize`; untested with Claude Code on Windows). Claude Desktop uses its own copy in `Klik.mcpb`.
 - Status: the first five tools are built and tested with an MCP client (two separate sessions) on Linux. Not yet tested on Windows or in Claude Desktop.
 - **Accept when:** in Claude Desktop, "What does my latest screenshot show?" gets an answer with no pasting.
 
@@ -297,7 +298,7 @@ These targets are the pass/fail test. Henning does each task in Snagit and in Kl
 - **Storage (Built, 0.2.1):** everything Klik saves is under `Pictures\Klik\`: screenshots in the folder itself, handoffs in `Inbox\`, Studio exports in `Studio\`. Klik never writes to Documents, because on a work PC that folder is often redirected to a client or project folder (found on Henning's PC 2026.11.17). File names are `Klik YYYY.MM.DD HH.MM NNN.png`, for example `Klik 2026.11.17 19.30 001.png`; NNN counts up through the day. A dot separates hours and minutes because Windows does not allow a colon in a file name. Older files named `Klik YYYY-MM-DD HHMMSS.png` are still read. A handoff inbox left in `Documents\Klik\Inbox` by 0.2.0 is not moved.
 - **Privacy:** no telemetry. No network calls except F9 and F15, and only when the user starts them. Klik Studio (F16) makes no network calls; Claude only sees what the user's own Claude connection asks for.
 - **Language:** English user interface, and Danish when Windows runs in Danish (decided 2026.11.17). Few words, so keeping both costs little. Studio has a small, grey EN/DA switch in its top bar (Built, 0.2.3; made quiet in 0.2.4, as it is a setting), because Studio has the most text; the choice also applies to the editor. The tray menu still follows Windows.
-- **Install:** no admin rights needed.
+- **Install:** no admin rights needed, from the NSIS installer or the Microsoft Store.
 
 ## 6. Out of scope for the MVP
 
