@@ -3,6 +3,7 @@
 Klik grows one feature at a time, each as a new version. Ideas and votes: [issues](https://github.com/HenningKristensenDK/klik/issues).
 
 ## 1.2: the gallery one click away
+- 1.2.1: `Klik.msix` for the Microsoft Store is built with every release. Right-click on the taskbar icon shows only Windows' own items; the gallery is `G` in the editor.
 - A gallery button (`G`) in the editor: the screenshot is saved, the gallery opens, "New screenshot" leads back.
 - The first start after installing opens the gallery, with one line that asks Windows to pin Klik to the taskbar. The line goes once Klik is pinned.
 
