@@ -25,9 +25,11 @@ html, body, #root { margin: 0; height: 100%; overflow: hidden; background: #000;
 .sheet { position: absolute; inset: 0; }
 .screen { position: absolute; inset: 0; width: 100vw; height: 100vh; display: block; cursor: crosshair; touch-action: none; }
 
-/* A long screenshot: shown at the scale it was taken at, on Ink, and the page
-   scrolls with the wheel. The toolbar stays at the bottom. */
+/* A long screenshot: shown at the scale it was taken at, over the screen
+   behind it under RTPM Navy (Ink only when that screen is missing), and the
+   page scrolls with the wheel. The toolbar sits under the image. */
 .stage.tall { overflow-y: auto; display: flex; flex-direction: column; padding: 24px 0 96px; background: #15162b; }
+.stage.tall .behind { position: fixed; inset: 0; width: 100vw; height: 100vh; display: block; pointer-events: none; }
 .stage.tall .sheet { position: relative; inset: auto; flex: none; margin: auto; }
 .stage.tall .screen { width: 100%; height: 100%; }
 

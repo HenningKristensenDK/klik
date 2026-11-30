@@ -27,6 +27,17 @@ export async function loadShot(): Promise<Shot> {
   return parseShot(await invoke<ArrayBuffer>("get_shot"));
 }
 
+/**
+ * The screen behind a screenshot reopened in tall mode, shown under the navy
+ * dim around it. Null when the core has none (then the editor uses Ink).
+ */
+export async function loadBehind(): Promise<Shot | null> {
+  if (!inTauri) return demoShot();
+  return invoke<ArrayBuffer>("get_behind")
+    .then(parseShot)
+    .catch(() => null);
+}
+
 // ---------- Long screenshot ----------
 // The wheel on a selected area: the core passes each step to the window
 // below, grabs the area and stitches the grabs. In a plain browser a demo
