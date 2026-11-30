@@ -47,7 +47,7 @@ Priority: **Must** = MVP, **Should** = next release, **Could** = later.
 
 ### F1. Screenshot: Must, Built
 
-- `Ctrl+Alt+K`, "Take screenshot" in the taskbar icon's right-click list or the tray menu, or "New screenshot" in Studio freezes the monitor under the mouse. Opening Klik from the Start menu or the taskbar icon opens Klik Studio instead (0.2.5). If another program owns that key, Klik takes the first free one of `Ctrl+Shift+K`, `Ctrl+Alt+S`, `Ctrl+Shift+X` and shows it in the tray menu. `PrtScn` is left to Snagit and the Snipping Tool.
+- `Ctrl+Alt+S`, "Take screenshot" in the taskbar icon's right-click list or the tray menu, or "New screenshot" in Studio freezes the monitor under the mouse. Opening Klik from the Start menu or the taskbar icon opens Klik Studio instead (0.2.5). If another program owns that key, Klik takes the first free one of `Ctrl+Alt+K`, `Ctrl+Shift+K`, `Ctrl+Shift+X` and shows it in the tray menu. `Ctrl+Alt+S` is first from 1.2.1 (Henning 2026.11.30; it was `Ctrl+Alt+K` before): all three keys sit under the left hand, so the right hand stays on the mouse. No two-key hotkey: a global hotkey takes the key from every program, and `Ctrl+S` (save), `Alt+S` (send in Outlook) and `Win+S` (Windows search) are taken. `PrtScn` is left to Snagit and the Snipping Tool.
 - Drag to select an area, or click once to take the whole screen.
 - The selection shows its size in pixels.
 - Right-click starts the selection again.
@@ -222,7 +222,7 @@ Klik turns one rough demo recording (F6, F7, F8) into finished LinkedIn content,
 
 Hidden from 0.3.3 (Henning 2026.11.26: release the screenshot tool first, rethink Studio). From 0.3.4 the window shows a gallery instead (Henning 2026.11.26, first simple Studio): every screenshot, newest first, with its date (`2026.11.25 - 12:04` from 1.0.0); a click opens it in the editor to mark or crop it again, also a long screenshot larger than the screen (1.0.0), and the thumbnail updates: the gallery reads a picture again whenever its file changed, even though the name stays the same. Reached from the editor's gallery button or `G` (1.2.0: the screenshot is already saved, so the editor closes and the gallery opens; "New screenshot" leads back, so screenshot and gallery are one click apart), and from the tray menu ("Gallery"). The taskbar icon's right-click list has no Klik tasks from 1.2.1, only Windows' own items (Klik, Unpin, Close; right-click "Klik" there for Properties, where Windows' own shortcut key can be set): Henning's Windows test 2026.11.28 found "Gallery" next to "Klik" confusing and its icon odd. A hover on the taskbar icon shows the gallery's thumbnail while it is open (Henning: "perfect").
 
-**Welcome and pin to taskbar (1.2.0, Built, browser-tested, untested on Windows).** The first plain start after installing (the installer's "Run Klik" or the Start menu, never a start at login or `--shot`) opens the gallery instead of a screenshot, once; the marker is `%APPDATA%\dk.rtpm.klik\welcomed`. While Klik is not on the taskbar, the gallery shows one quiet line: "Pin Klik to the taskbar, one click to a screenshot", with a small x to hide it for good. A click on it asks Windows for its own "Pin to taskbar?" prompt (`TaskbarManager.RequestPinCurrentAppAsync`); after Yes the line goes. Windows does not let an app pin itself or an installer ask, so this is the shortest honest path (Microsoft Learn, "Pin your app to the taskbar", checked 2026.11.28; the Limited Access token requirement is gone from Windows builds 26100.7705 and 26200.7705). Where Windows does not offer the prompt, the line says how to pin from the Start menu instead. It works because the Start menu shortcut and the running Klik share the app id `dk.rtpm.klik` (Tauri's installer sets it on the shortcut). Drag a screenshot out of the gallery into another program (Claude, Teams, Outlook, a folder) to use it there (Built, works on Windows, Henning 2026.11.28: "important"). Keep it working: it rides on the browser's own image drag, so a change to the gallery's images or the window's drag-and-drop setting can break it. "New screenshot" is the one yellow button; from 1.2.0 it shows the hotkey Klik actually got (normally `Ctrl+Alt+K`, or the first free fallback, the same label as in the tray menu), so people learn they need not open the gallery for a screenshot. The code stays; `STUDIO` in `app/src/flags.ts` and `SHOW_STUDIO` in `lib.rs` bring it back. While hidden: no Studio button or `S` key in the editor, no Studio items in the tray menu or the jump list, and a click on the Klik icon (taskbar, tray, Start menu) takes a screenshot.
+**Welcome and pin to taskbar (1.2.0, Built, browser-tested, untested on Windows).** The first plain start after installing (the installer's "Run Klik" or the Start menu, never a start at login or `--shot`) opens the gallery instead of a screenshot, once; the marker is `%APPDATA%\dk.rtpm.klik\welcomed`. While Klik is not on the taskbar, the gallery shows one quiet line: "Pin Klik to the taskbar, one click to a screenshot", with a small x to hide it for good. A click on it asks Windows for its own "Pin to taskbar?" prompt (`TaskbarManager.RequestPinCurrentAppAsync`); after Yes the line goes. Windows does not let an app pin itself or an installer ask, so this is the shortest honest path (Microsoft Learn, "Pin your app to the taskbar", checked 2026.11.28; the Limited Access token requirement is gone from Windows builds 26100.7705 and 26200.7705). Where Windows does not offer the prompt, the line says how to pin from the Start menu instead. It works because the Start menu shortcut and the running Klik share the app id `dk.rtpm.klik` (Tauri's installer sets it on the shortcut). Drag a screenshot out of the gallery into another program (Claude, Teams, Outlook, a folder) to use it there (Built, works on Windows, Henning 2026.11.28: "important"). Keep it working: it rides on the browser's own image drag, so a change to the gallery's images or the window's drag-and-drop setting can break it. "New screenshot" is the one yellow button; from 1.2.0 it shows the hotkey Klik actually got (normally `Ctrl+Alt+S`, or the first free fallback, the same label as in the tray menu), so people learn they need not open the gallery for a screenshot. The code stays; `STUDIO` in `app/src/flags.ts` and `SHOW_STUDIO` in `lib.rs` bring it back. While hidden: no Studio button or `S` key in the editor, no Studio items in the tray menu or the jump list, and a click on the Klik icon (taskbar, tray, Start menu) takes a screenshot.
 
 A second window of Klik, ported from the separate Klik Content app (old repo, PR #4 and #5) so all of Klik is one app and one installer. Requirement numbers S1 to S7 carry over Klik Content's C1 to C8.
 
@@ -277,11 +277,11 @@ A second window of Klik, ported from the separate Klik Content app (old repo, PR
 
 Henning 2026.11.30, from Text actions in Windows' Snipping Tool.
 
-- One toolbar button (key `X`) finds the text in the screenshot and marks each line. Drag over lines to select some; `Ctrl+C` copies them as plain text, or every line when none is selected. No menu. `Esc` leaves text mode.
-- `X`, not `C`: `Ctrl+C` already copies the image, and a missed `Ctrl` should not switch mode.
+- One toolbar button (key `O`) finds the text in the screenshot, marks each line and copies all of it as plain text at once. Drag over lines to copy only those instead. Done reads "✓ Copied" each time. No menu and no extra copy key. `Esc` leaves text mode.
+- `O` for OCR, and "ord" (words) in Danish. `Ctrl+C`, `Ctrl+X` and `Ctrl+V` keep the meaning they have in every program (Henning 2026.11.30); in the editor `Ctrl+C` still copies the image.
 - Recognition runs on the PC with Windows' own engine (`Windows.Media.Ocr`), in the languages installed in Windows. Nothing leaves the PC.
 - Also on a long screenshot.
-- **Accept when:** a screenshot of an Outlook mail gives its text, pasted into Notepad with the line breaks kept, in 1 key + 1 drag; English and Danish text, æ, ø and å included.
+- **Accept when:** a screenshot of an Outlook mail gives its text, pasted into Notepad with the line breaks kept, in 1 key; English and Danish text, æ, ø and å included.
 
 ## 4. Click budget
 
@@ -289,17 +289,17 @@ These targets are the pass/fail test. Henning does each task in Snagit and in Kl
 
 | Task | Klik flow | Target |
 |---|---|---|
-| Area screenshot into Teams | `Ctrl+Alt+K` → drag → `Ctrl+V` in Teams | 1 drag |
-| Screenshot with steps 1–3 | `Ctrl+Alt+K` → drag → `A` → 3 drags → `Ctrl+V` | 1 + 3 drags |
+| Area screenshot into Teams | `Ctrl+Alt+S` → drag → `Ctrl+V` in Teams | 1 drag |
+| Screenshot with steps 1–3 | `Ctrl+Alt+S` → drag → `A` → 3 drags → `Ctrl+V` | 1 + 3 drags |
 | 10-step guide | hotkey → your 10 clicks → hotkey | 0 extra clicks |
 | Video with indigo cursor | hotkey → drag → … → hotkey | 1 drag |
-| Long page | `Ctrl+Alt+K` → drag → wheel down → `Esc` | 1 drag, 0 clicks |
-| Screenshot as a Studio slide | `Ctrl+Alt+K` → drag → markings → `S` | 1 drag, 0 clicks (or 1 click on "Studio") |
+| Long page | `Ctrl+Alt+S` → drag → wheel down → `Esc` | 1 drag, 0 clicks |
+| Screenshot as a Studio slide | `Ctrl+Alt+S` → drag → markings → `S` | 1 drag, 0 clicks (or 1 click on "Studio") |
 | Older screenshot into the deck | in Studio: click it in the gallery | 1 click |
 | More markings on an older screenshot | in Studio: pencil → mark → `Esc` | 1 click |
 | Open Studio to see earlier screenshots | click the Klik icon on the taskbar | 1 click |
 | Screenshot without the hotkey | Klik icon → "New screenshot" → drag (or right-click the icon → "Take screenshot") | 2 clicks + 1 drag |
-| Copy the text in a screenshot (planned, F17) | `Ctrl+Alt+K` → drag → `X` → `Ctrl+C` (or drag over lines first) | 1 drag, 0 clicks |
+| Copy the text in a screenshot (planned, F17) | `Ctrl+Alt+S` → drag → `O` (or then drag over lines) | 1 drag, 0 clicks |
 
 ## 5. Non-functional requirements
 

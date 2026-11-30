@@ -15,7 +15,7 @@ Select `Klik` from the reserved names. [placeholder: reserve the name "Klik" in 
 ```text
 Klik takes screenshots with fewer clicks.
 
-Press Ctrl+Alt+K and drag over what you want. The image is already on your clipboard. Mark it up if you like, then press Ctrl+V in Teams, Outlook, Word or a browser. No save dialog and no copy button.
+Press Ctrl+Alt+S and drag over what you want. The image is already on your clipboard. Mark it up if you like, then press Ctrl+V in Teams, Outlook, Word or a browser. No save dialog and no copy button.
 
 Every marking updates the clipboard at once. Esc closes Klik. Each screenshot is also saved as a PNG in Pictures\Klik.
 
@@ -36,7 +36,7 @@ The gallery
 All your screenshots in one place, newest first. Click one to mark or crop it again. Drag one into Teams, Outlook or a folder to use it there.
 
 One click from the taskbar
-Pin Klik to the taskbar and one click on its icon takes a screenshot. If another program already uses Ctrl+Alt+K, Klik picks a free key and shows it.
+Pin Klik to the taskbar and one click on its icon takes a screenshot. If another program already uses Ctrl+Alt+S, Klik picks a free key and shows it.
 
 Private by design
 No account, no ads, no tracking. Screenshots stay on your PC. Klik sends nothing over the internet.

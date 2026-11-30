@@ -187,9 +187,9 @@ export function onEscape(cb: () => void): () => void {
   };
 }
 
-/** The hotkey Klik got (e.g. "Ctrl+Alt+K"), or null if all were taken. */
+/** The hotkey Klik got (e.g. "Ctrl+Alt+S"), or null if all were taken. */
 export const hotkeyLabel = (): Promise<string | null> =>
-  inTauri ? invoke<string | null>("hotkey_label") : Promise.resolve("Ctrl+Alt+K");
+  inTauri ? invoke<string | null>("hotkey_label") : Promise.resolve("Ctrl+Alt+S");
 
 export const showOverlay = () => (inTauri ? invoke("show_overlay") : Promise.resolve());
 /** Hide the overlay. `discard` deletes the file saved for this capture. */

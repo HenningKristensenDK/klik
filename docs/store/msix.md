@@ -69,7 +69,7 @@ Each build makes a new test certificate, so a newer `Klik-test.msix` needs its o
 |---|---|---|
 | 1 | Start Klik from the Start menu | The gallery opens once, with the pin line |
 | 2 | Pin line, then Yes in Windows' prompt | Klik is on the taskbar; the line goes |
-| 3 | Hotkey (`Ctrl+Alt+K`) | Frame an area; the editor opens; the image is on the clipboard and in `Pictures\Klik` |
+| 3 | Hotkey (`Ctrl+Alt+S`) | Frame an area; the editor opens; the image is on the clipboard and in `Pictures\Klik` |
 | 4 | Editor: mark, text box, `G` for the gallery | All work as in the NSIS build |
 | 5 | Tray icon: left-click and the right-click menu | Screenshot, gallery, folders, feedback and Quit work |
 | 6 | Right-click the pinned taskbar icon | Only Windows' own items (Klik, Unpin, Close), no "Gallery" (1.2.1) |
@@ -97,7 +97,7 @@ If check 6 or 7 fails, the app id handling in `lib.rs` (`set_app_id`, `set_jump_
 5. **Submission** (Start submission):
    - Packages: upload `Klik.msix` from the release. Each new upload needs a higher version than the last.
    - Restricted capabilities, `runFullTrust`: "Klik is a desktop screenshot tool built with Tauri (Win32). It needs full trust to register a global hotkey, capture the screen under the mouse, put images on the clipboard, show a tray icon and save screenshots to Pictures\Klik."
-   - Notes for certification: "No account needed. After install Klik opens its gallery. Press Ctrl+Alt+K (or the hotkey shown on the gallery's New screenshot button), drag over an area, mark it, press Esc. The image is on the clipboard and in Pictures\Klik. Klik stays in the system tray."
+   - Notes for certification: "No account needed. After install Klik opens its gallery. Press Ctrl+Alt+S (or the hotkey shown on the gallery's New screenshot button), drag over an area, mark it, press Esc. The image is on the clipboard and in Pictures\Klik. Klik stays in the system tray."
    - Store listing, screenshots and app tile logo: `docs/store/` (`listing-en.md`, `listing-da.md`, `screenshots.md`, `logos/app-tile-300.png`).
    - Privacy policy URL: in `listing-en.md`, Properties.
 6. Submit. Do not distribute `Klik.msix` outside the Store.

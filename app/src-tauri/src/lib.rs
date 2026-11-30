@@ -67,12 +67,16 @@ const APP_ID: &str = "dk.rtpm.klik";
 static PACKAGED: AtomicBool = AtomicBool::new(false);
 
 /// Hotkeys to try, in order. The first one no other program owns wins.
+/// Ctrl+Alt+S first (Henning 2026.11.30): all three keys sit under the left
+/// hand, so the right hand stays on the mouse for the drag.
 /// PrtScn is left alone on purpose: Snagit and Windows' Snipping Tool use it.
+/// Two-key combinations are not used: a global hotkey takes the key from
+/// every program, and Ctrl+S, Alt+S and the like already mean something there.
 fn hotkey_candidates() -> Vec<(Shortcut, &'static str)> {
     vec![
+        (Shortcut::new(Some(Modifiers::CONTROL | Modifiers::ALT), Code::KeyS), "Ctrl+Alt+S"),
         (Shortcut::new(Some(Modifiers::CONTROL | Modifiers::ALT), Code::KeyK), "Ctrl+Alt+K"),
         (Shortcut::new(Some(Modifiers::CONTROL | Modifiers::SHIFT), Code::KeyK), "Ctrl+Shift+K"),
-        (Shortcut::new(Some(Modifiers::CONTROL | Modifiers::ALT), Code::KeyS), "Ctrl+Alt+S"),
         (Shortcut::new(Some(Modifiers::CONTROL | Modifiers::SHIFT), Code::KeyX), "Ctrl+Shift+X"),
     ]
 }
