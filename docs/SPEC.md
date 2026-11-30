@@ -273,6 +273,16 @@ A second window of Klik, ported from the separate Klik Content app (old repo, PR
 | SQ4 | **Screenshot crop for phones: Open.** A full screenshot in a 904 px card makes app text about 5 pt on a phone. Studio needs a crop step to the relevant area. |
 | SQ5 | Recording to post (was C7) is F15. |
 
+### F17. Copy text from a screenshot: Should, Planned
+
+Henning 2026.11.30, from Text actions in Windows' Snipping Tool.
+
+- One toolbar button (key `X`) finds the text in the screenshot and marks each line. Drag over lines to select some; `Ctrl+C` copies them as plain text, or every line when none is selected. No menu. `Esc` leaves text mode.
+- `X`, not `C`: `Ctrl+C` already copies the image, and a missed `Ctrl` should not switch mode.
+- Recognition runs on the PC with Windows' own engine (`Windows.Media.Ocr`), in the languages installed in Windows. Nothing leaves the PC.
+- Also on a long screenshot.
+- **Accept when:** a screenshot of an Outlook mail gives its text, pasted into Notepad with the line breaks kept, in 1 key + 1 drag; English and Danish text, æ, ø and å included.
+
 ## 4. Click budget
 
 These targets are the pass/fail test. Henning does each task in Snagit and in Klik. Klik passes when every task needs fewer clicks than Snagit and no task shows a dialog.
@@ -289,6 +299,7 @@ These targets are the pass/fail test. Henning does each task in Snagit and in Kl
 | More markings on an older screenshot | in Studio: pencil → mark → `Esc` | 1 click |
 | Open Studio to see earlier screenshots | click the Klik icon on the taskbar | 1 click |
 | Screenshot without the hotkey | Klik icon → "New screenshot" → drag (or right-click the icon → "Take screenshot") | 2 clicks + 1 drag |
+| Copy the text in a screenshot (planned, F17) | `Ctrl+Alt+K` → drag → `X` → `Ctrl+C` (or drag over lines first) | 1 drag, 0 clicks |
 
 ## 5. Non-functional requirements
 

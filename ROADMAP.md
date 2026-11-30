@@ -43,6 +43,7 @@ Klik grows one feature at a time, each as a new version. Ideas and votes: [issue
 - 0.2.5: the RTPM app icon replaces the Klik icon. A click on the Klik icon on the taskbar opens Klik Studio; right-click it for "Take screenshot" or "Klik Studio". "New screenshot" in Studio takes one without the hotkey.
 
 ## Next
+- **Copy text from a screenshot:** one button (key `X`) finds the text in the screenshot; select some and copy it, or copy all of it. Windows' own text recognition reads it on the PC, so nothing leaves it. Like Text actions in Windows' Snipping Tool.
 - **Studio 2:** rethought around one job, from your screenshots to a finished post or deck, with Claude writing the story.
 - **0.4.0 Video of the area:** one video button (key `R`), webcam bubble, voice, 16:9, 4:5 or 1:1, MP4 to `Videos\Klik` and the clipboard.
 - **Microsoft Store:** one-click install, signed, automatic updates. Listing in English and Danish and the privacy policy are ready in `docs/store/` and `PRIVACY.md`. Every build now also makes `Klik.msix`, which starts Klik at login and keeps the Claude Code connection working (`docs/store/msix.md`). Next: a sideload test on Windows, the Partner Center identity, Windows screenshots and the submission.
