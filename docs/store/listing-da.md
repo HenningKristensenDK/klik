@@ -17,7 +17,7 @@ Vælg `Klik` blandt de reserverede navne.
 ```text
 Klik tager screenshots med færre klik.
 
-Tryk Ctrl+Alt+K, og træk hen over det, du vil have med. Billedet ligger allerede i din udklipsholder. Markér det, hvis du vil, og tryk Ctrl+V i Teams, Outlook, Word eller en browser. Ingen gem-dialog og ingen kopiér-knap.
+Tryk Ctrl+Alt+S, og træk hen over det, du vil have med. Billedet ligger allerede i din udklipsholder. Markér det, hvis du vil, og tryk Ctrl+V i Teams, Outlook, Word eller en browser. Ingen gem-dialog og ingen kopiér-knap.
 
 Hver markering opdaterer udklipsholderen med det samme. Esc lukker Klik. Hvert screenshot gemmes også som PNG i Billeder\Klik.
 
@@ -38,7 +38,7 @@ Galleriet
 Alle dine screenshots samlet, nyeste først. Klik på et for at markere eller beskære det igen. Træk et ind i Teams, Outlook eller en mappe for at bruge det dér.
 
 Ét klik fra proceslinjen
-Fastgør Klik til proceslinjen, så tager ét klik på ikonet et screenshot. Hvis et andet program allerede bruger Ctrl+Alt+K, vælger Klik en ledig tast og viser den.
+Fastgør Klik til proceslinjen, så tager ét klik på ikonet et screenshot. Hvis et andet program allerede bruger Ctrl+Alt+S, vælger Klik en ledig tast og viser den.
 
 Privat fra starten
 Ingen konto, ingen reklamer, ingen sporing. Dine screenshots bliver på din pc. Klik sender intet over internettet.

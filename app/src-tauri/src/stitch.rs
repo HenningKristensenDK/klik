@@ -5,6 +5,11 @@
 //! top and bottom (a fixed header or footer) are kept once. In the rows between,
 //! the frame is matched against the previous frame to find how far the content
 //! moved up, and only the rows that came into view are added.
+//!
+//! A strip at the right edge is left out of every comparison: a browser's
+//! scrollbar lives there, and its thumb moves or fades on each step. Compared
+//! with it, nearly every row looks changed, no overlap is found, and the same
+//! content was added again and again (Henning's LinkedIn test, 2026.11.30).
 
 /// One grab of the selected area: RGBA, `w * h * 4` bytes.
 pub struct Frame {
@@ -20,9 +25,10 @@ pub enum Step {
     Added(u32),
     /// Nothing moved (end of the page, or the wheel went elsewhere).
     Same,
-    /// No overlap with the previous frame: the whole moving band was added
-    /// below. The page scrolled further than the area is tall.
-    NoOverlap(u32),
+    /// No overlap with the previous frame was found. Nothing is added: adding
+    /// the whole area again is how duplicates were made. The next frame is
+    /// compared with this one.
+    Lost,
     /// The image reached `max_h`; the rest is left out.
     Full,
 }
@@ -32,6 +38,27 @@ pub enum Step {
 const TOLERANCE: f64 = 0.03;
 /// Fewest rows with content an overlap needs before it is trusted.
 const MIN_ROWS: usize = 6;
+
+/// Pixels at the right edge left out of comparisons (the scrollbar). Wide
+/// enough for a Windows scrollbar at 200 % scaling; none for narrow areas.
+fn edge(w: u32) -> u32 {
+    if w >= 200 {
+        (w / 10).min(48)
+    } else {
+        0
+    }
+}
+
+/// Whether two grabs of the area look the same, the scrollbar strip aside.
+/// Used to tell that smooth scrolling has stopped.
+pub fn same_view(a: &Frame, b: &Frame) -> bool {
+    if a.w != b.w || a.h != b.h || a.px.len() != b.px.len() {
+        return false;
+    }
+    let rb = a.w as usize * 4;
+    let cmp = (a.w - edge(a.w)) as usize * 4;
+    a.px.chunks_exact(rb).zip(b.px.chunks_exact(rb)).all(|(x, y)| x[..cmp] == y[..cmp])
+}
 
 pub struct Stitcher {
     w: u32,
@@ -88,6 +115,11 @@ impl Stitcher {
         &px[y as usize * rb..(y as usize + 1) * rb]
     }
 
+    /// The part of a row that is compared: all of it but the scrollbar strip.
+    fn cmp_row<'a>(&self, px: &'a [u8], y: u32) -> &'a [u8] {
+        &self.row(px, y)[..(self.w - edge(self.w)) as usize * 4]
+    }
+
     /// Adds a frame of the same size as the first.
     pub fn push(&mut self, frame: Frame) -> Step {
         if frame.w != self.w || frame.h != self.h {
@@ -97,7 +129,8 @@ impl Stitcher {
             return Step::Full;
         }
         let cur = frame.px;
-        if cur == self.last {
+        if (0..self.h).all(|y| self.cmp_row(&self.last, y) == self.cmp_row(&cur, y)) {
+            self.last = cur;
             return Step::Same;
         }
 
@@ -107,31 +140,37 @@ impl Stitcher {
                 // Rows equal at the same place in both frames: a fixed header
                 // and footer. At most a third of the area each.
                 let cap = self.h / 3;
-                let top = (0..self.h).take_while(|&y| self.row(&self.last, y) == self.row(&cur, y)).count() as u32;
-                let bot = (0..self.h).rev().take_while(|&y| self.row(&self.last, y) == self.row(&cur, y)).count() as u32;
+                let top = (0..self.h).take_while(|&y| self.cmp_row(&self.last, y) == self.cmp_row(&cur, y)).count() as u32;
+                let bot = (0..self.h).rev().take_while(|&y| self.cmp_row(&self.last, y) == self.cmp_row(&cur, y)).count() as u32;
                 (top.min(cap), bot.min(cap))
             }
         };
         let band = self.h - top - bot;
-        let hp = row_hashes(&self.last, self.w, top, band);
-        let hc = row_hashes(&cur, self.w, top, band);
-        let info: Vec<bool> = (0..band).map(|i| !uniform(self.row(&cur, top + i))).collect();
+        let cols = self.w - edge(self.w);
+        let hp = row_hashes(&self.last, self.w, cols, top, band);
+        let hc = row_hashes(&cur, self.w, cols, top, band);
+        let info: Vec<bool> = (0..band).map(|i| !uniform(self.cmp_row(&cur, top + i))).collect();
 
         let shift = find_shift(&hp, &hc, &info);
-        if shift == Some(0) {
-            // Only a small part changed (a cursor, a spinner); nothing scrolled.
-            self.last = cur;
-            return Step::Same;
-        }
+        let d = match shift {
+            Some(0) => {
+                // Only a small part changed (a cursor, a spinner); nothing scrolled.
+                self.last = cur;
+                return Step::Same;
+            }
+            None => {
+                // No overlap: add nothing rather than the same content again.
+                self.last = cur;
+                return Step::Lost;
+            }
+            Some(d) => d as u32,
+        };
         if self.fixed.is_none() {
             self.fixed = Some((top, bot));
             let rb = self.row_bytes();
             self.body = self.first[top as usize * rb..(top + band) as usize * rb].to_vec();
         }
-        let (add, step) = match shift {
-            Some(d) => (d as u32, Step::Added(d as u32)),
-            None => (band, Step::NoOverlap(band)),
-        };
+        let (add, step) = (d, Step::Added(d));
         // The rows that came into view: the bottom `add` rows of the band.
         let room = self.max_h.saturating_sub(self.height());
         let take = add.min(room);
@@ -150,7 +189,8 @@ impl Stitcher {
     /// the footer from the last frame. Returns (width, height, RGBA).
     pub fn finish(self) -> (u32, u32, Vec<u8>) {
         let Some((top, bot)) = self.fixed else {
-            return (self.w, self.h, self.last);
+            // Nothing scrolled: the area as it was framed.
+            return (self.w, self.h, self.first);
         };
         let rb = self.row_bytes();
         let h = self.height();
@@ -162,12 +202,12 @@ impl Stitcher {
     }
 }
 
-/// A fast hash per row, for rows `top..top + n`.
-fn row_hashes(px: &[u8], w: u32, top: u32, n: u32) -> Vec<u64> {
+/// A fast hash per row, for rows `top..top + n`, over the first `cols` pixels.
+fn row_hashes(px: &[u8], w: u32, cols: u32, top: u32, n: u32) -> Vec<u64> {
     let rb = w as usize * 4;
     (top..top + n)
         .map(|y| {
-            let row = &px[y as usize * rb..(y as usize + 1) * rb];
+            let row = &px[y as usize * rb..y as usize * rb + cols as usize * 4];
             let mut h: u64 = 0xcbf2_9ce4_8422_2325;
             let mut chunks = row.chunks_exact(8);
             for c in &mut chunks {
@@ -286,14 +326,61 @@ mod tests {
     }
 
     #[test]
-    fn no_overlap_adds_the_whole_band_below() {
+    fn no_overlap_adds_nothing() {
         let mut s = Stitcher::new(frame(0, 40, 0, 0), 10_000);
-        assert_eq!(s.push(frame(500, 40, 0, 0)), Step::NoOverlap(40));
+        assert_eq!(s.push(frame(500, 40, 0, 0)), Step::Lost);
         let (_, h, px) = s.finish();
-        assert_eq!(h, 80);
-        let mut want = page(0, 40);
-        want.extend(page(500, 540));
-        assert_eq!(px, want);
+        assert_eq!(h, 40);
+        assert_eq!(px, page(0, 40));
+    }
+
+    // ---- A browser area with a scrollbar at the right edge (LinkedIn, 2026.11.30) ----
+
+    const BW: u32 = 300;
+    const BAR: u32 = 14;
+
+    /// A page row as wide as a browser area, scrollbar strip not included.
+    fn wide_row(y: u32) -> Vec<u8> {
+        (0..BW - BAR)
+            .flat_map(|x| [(y * 131 % 251) as u8, ((x * 7 + y * 17) % 256) as u8, ((x * y + 3) % 256) as u8, 255])
+            .collect()
+    }
+
+    /// The area at page offset `off`, with a scrollbar whose thumb sits at
+    /// `thumb` (rows `thumb..thumb + 30`) and whose shade is `shade` (it fades).
+    fn browser(off: u32, h: u32, thumb: u32, shade: u8) -> Frame {
+        let mut px = Vec::new();
+        for y in 0..h {
+            px.extend(wide_row(off + y));
+            let c = if (thumb..thumb + 30).contains(&y) { shade } else { 240 };
+            px.extend([c, c, c, 255].repeat(BAR as usize));
+        }
+        Frame { w: BW, h, px }
+    }
+
+    #[test]
+    fn a_moving_scrollbar_does_not_repeat_the_page() {
+        let h = 120;
+        let mut s = Stitcher::new(browser(0, h, 0, 120), 10_000);
+        // The page scrolls and the thumb moves down with it.
+        assert_eq!(s.push(browser(50, h, 20, 120)), Step::Added(50));
+        assert_eq!(s.push(browser(100, h, 40, 120)), Step::Added(50));
+        // End of the page: the content stays, the thumb fades out step by step.
+        for shade in [160, 200, 235] {
+            assert_eq!(s.push(browser(100, h, 40, shade)), Step::Same, "the page did not move");
+        }
+        let (w, out_h, px) = s.finish();
+        assert_eq!((w, out_h), (BW, 220), "the page once, no copies");
+        for y in 0..out_h {
+            let row = &px[(y * BW * 4) as usize..((y * BW + BW - BAR) * 4) as usize];
+            assert_eq!(row, &wide_row(y)[..], "row {y}");
+        }
+    }
+
+    #[test]
+    fn same_view_ignores_the_scrollbar() {
+        assert!(same_view(&browser(10, 60, 0, 120), &browser(10, 60, 20, 200)));
+        assert!(!same_view(&browser(10, 60, 0, 120), &browser(11, 60, 0, 120)));
     }
 
     #[test]

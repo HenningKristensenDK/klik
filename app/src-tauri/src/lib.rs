@@ -35,6 +35,11 @@ const FEEDBACK_URL: &str = "https://github.com/HenningKristensenDK/klik/issues/n
 #[derive(Default)]
 struct Shot(Mutex<Option<(u32, u32, Vec<u8>)>>);
 
+/// The screen behind a screenshot reopened in tall mode (larger than the
+/// screen), so the editor shows it under the navy dim instead of solid Ink.
+#[derive(Default)]
+struct Behind(Mutex<Option<(u32, u32, Vec<u8>)>>);
+
 /// The file saved for the capture on screen, overwritten on every change.
 #[derive(Default)]
 struct CurrentFile(Mutex<Option<PathBuf>>);
@@ -67,12 +72,16 @@ const APP_ID: &str = "dk.rtpm.klik";
 static PACKAGED: AtomicBool = AtomicBool::new(false);
 
 /// Hotkeys to try, in order. The first one no other program owns wins.
+/// Ctrl+Alt+S first (Henning 2026.11.30): all three keys sit under the left
+/// hand, so the right hand stays on the mouse for the drag.
 /// PrtScn is left alone on purpose: Snagit and Windows' Snipping Tool use it.
+/// Two-key combinations are not used: a global hotkey takes the key from
+/// every program, and Ctrl+S, Alt+S and the like already mean something there.
 fn hotkey_candidates() -> Vec<(Shortcut, &'static str)> {
     vec![
+        (Shortcut::new(Some(Modifiers::CONTROL | Modifiers::ALT), Code::KeyS), "Ctrl+Alt+S"),
         (Shortcut::new(Some(Modifiers::CONTROL | Modifiers::ALT), Code::KeyK), "Ctrl+Alt+K"),
         (Shortcut::new(Some(Modifiers::CONTROL | Modifiers::SHIFT), Code::KeyK), "Ctrl+Shift+K"),
-        (Shortcut::new(Some(Modifiers::CONTROL | Modifiers::ALT), Code::KeyS), "Ctrl+Alt+S"),
         (Shortcut::new(Some(Modifiers::CONTROL | Modifiers::SHIFT), Code::KeyX), "Ctrl+Shift+X"),
     ]
 }
@@ -215,7 +224,14 @@ fn edit_capture(app: AppHandle, name: String) -> Result<(), String> {
             let (rgba, sel) = compose(mw, mh, &img, behind)?;
             ((mw, mh, rgba), sel.to_vec())
         }
-        Reopen::AsIs => ((w, h, img.into_raw()), vec![0, 0, w, h, 1]),
+        Reopen::AsIs => {
+            // The editor is hidden here, so this is the screen behind it.
+            *app.state::<Behind>().0.lock().unwrap() = mon.capture_image().ok().map(|b| {
+                let (bw, bh) = b.dimensions();
+                (bw, bh, b.into_raw())
+            });
+            ((w, h, img.into_raw()), vec![0, 0, w, h, 1])
+        }
         Reopen::TooLarge => {
             return Err(if danish() {
                 format!("Skærmbilledet ({w} x {h}) er for stort til at åbne. Højst {LONG_MAX_H} px.")
@@ -258,6 +274,14 @@ fn shot_bytes(w: u32, h: u32, rgba: &[u8]) -> Vec<u8> {
     out.extend_from_slice(&h.to_le_bytes());
     out.extend_from_slice(rgba);
     out
+}
+
+/// The screen behind a tall reopened screenshot (same format as `get_shot`).
+#[tauri::command]
+fn get_behind(behind: tauri::State<'_, Behind>) -> Result<Response, String> {
+    let guard = behind.0.lock().unwrap();
+    let (w, h, rgba) = guard.as_ref().ok_or("no screen behind")?;
+    Ok(Response::new(shot_bytes(*w, *h, rgba)))
 }
 
 #[tauri::command]
@@ -384,7 +408,8 @@ fn grab(origin: (i32, i32), area: [u32; 4]) -> Result<stitch::Frame, String> {
     Ok(stitch::Frame { w, h, px: img.into_raw() })
 }
 
-/// Grabs until two grabs in a row are equal: smooth scrolling has stopped.
+/// Grabs until two grabs in a row look the same: smooth scrolling has
+/// stopped. A fading scrollbar does not count as movement.
 fn grab_settled(origin: (i32, i32), area: [u32; 4]) -> Result<stitch::Frame, String> {
     let start = Instant::now();
     std::thread::sleep(Duration::from_millis(80));
@@ -392,7 +417,7 @@ fn grab_settled(origin: (i32, i32), area: [u32; 4]) -> Result<stitch::Frame, Str
     loop {
         std::thread::sleep(Duration::from_millis(60));
         let b = grab(origin, area)?;
-        if b.px == a.px || start.elapsed() > Duration::from_millis(900) {
+        if stitch::same_view(&a, &b) || start.elapsed() > Duration::from_millis(900) {
             return Ok(b);
         }
         a = b;
@@ -1401,12 +1426,14 @@ pub fn run() {
                 .build(),
         )
         .manage(Shot::default())
+        .manage(Behind::default())
         .manage(Hotkey::default())
         .manage(CurrentFile::default())
         .manage(Editing::default())
         .manage(Long::default())
         .invoke_handler(tauri::generate_handler![
             get_shot,
+            get_behind,
             show_overlay,
             save_copy,
             close,

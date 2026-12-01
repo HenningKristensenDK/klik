@@ -27,6 +27,17 @@ export async function loadShot(): Promise<Shot> {
   return parseShot(await invoke<ArrayBuffer>("get_shot"));
 }
 
+/**
+ * The screen behind a screenshot reopened in tall mode, shown under the navy
+ * dim around it. Null when the core has none (then the editor uses Ink).
+ */
+export async function loadBehind(): Promise<Shot | null> {
+  if (!inTauri) return demoShot();
+  return invoke<ArrayBuffer>("get_behind")
+    .then(parseShot)
+    .catch(() => null);
+}
+
 // ---------- Long screenshot ----------
 // The wheel on a selected area: the core passes each step to the window
 // below, grabs the area and stitches the grabs. In a plain browser a demo
@@ -187,9 +198,9 @@ export function onEscape(cb: () => void): () => void {
   };
 }
 
-/** The hotkey Klik got (e.g. "Ctrl+Alt+K"), or null if all were taken. */
+/** The hotkey Klik got (e.g. "Ctrl+Alt+S"), or null if all were taken. */
 export const hotkeyLabel = (): Promise<string | null> =>
-  inTauri ? invoke<string | null>("hotkey_label") : Promise.resolve("Ctrl+Alt+K");
+  inTauri ? invoke<string | null>("hotkey_label") : Promise.resolve("Ctrl+Alt+S");
 
 export const showOverlay = () => (inTauri ? invoke("show_overlay") : Promise.resolve());
 /** Hide the overlay. `discard` deletes the file saved for this capture. */

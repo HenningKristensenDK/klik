@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useReducer, useRef } from "react";
+import { useCallback, useEffect, useLayoutEffect, useReducer, useRef } from "react";
 import {
   close,
   closeToGallery,
@@ -10,6 +10,7 @@ import {
   longFrame,
   longStart,
   longStep,
+  loadBehind,
   onCaptured,
   onEscape,
   onLongProgress,
@@ -105,6 +106,14 @@ export function Overlay() {
   const flashTimer = useRef<number | undefined>(undefined);
   /** The area as it is now, while a long screenshot runs. */
   const live = useRef<ImageBitmap | null>(null);
+  /**
+   * In tall mode: the screen behind the long image, drawn under the navy dim
+   * so the surroundings look as after a capture, not solid Ink.
+   */
+  const behind = useRef<ImageBitmap | null>(null);
+  const behindRef = useRef<HTMLCanvasElement>(null);
+  const behindDrawn = useRef<ImageBitmap | null>(null);
+  const sheetRef = useRef<HTMLDivElement>(null);
   const saveTimer = useRef<number | undefined>(undefined);
   const saveSeq = useRef(0);
   const saving = useRef<Promise<unknown>>(Promise.resolve());
@@ -135,6 +144,21 @@ export function Overlay() {
     });
   }, []);
 
+  // Tall mode: draw the screen behind the long image once, under the same
+  // RTPM Navy as around a framed area. Without it the stage shows Ink.
+  useLayoutEffect(() => {
+    const c = behindRef.current;
+    const b = behind.current;
+    if (!c || !b || (behindDrawn.current === b && c.width === b.width)) return;
+    c.width = b.width;
+    c.height = b.height;
+    const g = c.getContext("2d")!;
+    g.drawImage(b, 0, 0);
+    g.fillStyle = `rgba(7, 4, 116, ${DIM.framed})`; // RTPM Navy #070474
+    g.fillRect(0, 0, b.width, b.height);
+    behindDrawn.current = b;
+  });
+
   // A new capture arrives: draw it first, then show the window.
   useEffect(
     () =>
@@ -152,6 +176,8 @@ export function Overlay() {
         const tall = pre?.[4] === 1;
         live.current?.close();
         live.current = null;
+        behind.current?.close();
+        behind.current = tall ? ((await loadBehind())?.bitmap ?? null) : null;
         Object.assign(st.current, {
           mode: sel ? "edit" : "select",
           sel,
@@ -177,6 +203,8 @@ export function Overlay() {
         });
         render(c.getContext("2d")!, next.bitmap, sel, [], k(), null, null, sel ? DIM.framed : DIM.picking);
         rerender();
+        // The toolbar sits under the image; place it again once laid out.
+        if (tall) requestAnimationFrame(() => rerender());
         await showOverlay();
       }),
     [],
@@ -299,13 +327,16 @@ export function Overlay() {
       }
       live.current?.close();
       live.current = null;
-      shot.current?.bitmap.close();
+      // The frozen screen stays behind the long image, under the navy dim.
+      behind.current?.close();
+      behind.current = shot.current?.bitmap ?? null;
       shot.current = tall;
       const c = canvasRef.current!;
       c.width = tall.w;
       c.height = tall.h;
       Object.assign(s, { mode: "edit", tall: true, sel: { x: 0, y: 0, w: tall.w, h: tall.h }, shapes: [], draft: null, busy: false, past: [] });
       rerender();
+      requestAnimationFrame(() => rerender());
       paint();
       scheduleSave(0);
       if (next === "save") await done();
@@ -684,10 +715,18 @@ export function Overlay() {
     s.tall && shot.current ? { width: shot.current.w / dpr, height: shot.current.h / dpr } : undefined;
 
   let bar: React.CSSProperties | undefined;
-  if (s.mode === "edit" && s.tall) {
-    // The long image scrolls under a toolbar that stays at the bottom.
-    bar = { position: "fixed", bottom: 20, left: window.innerWidth / 2 };
-  } else if (s.mode === "edit" && selCss) {
+  if (s.mode === "edit" && s.tall && selCss) {
+    // The toolbar sits just under the image, and stays on screen while the
+    // long image scrolls (Henning 2026.11.30: close to the screenshot).
+    const r = sheetRef.current?.getBoundingClientRect();
+    const H = 54;
+    const bottom = (r?.top ?? 0) + selCss.y + selCss.h;
+    const top = Math.max(16, Math.min(bottom + 12, window.innerHeight - H - 16));
+    const center = Math.min(Math.max((r?.left ?? 0) + selCss.x + selCss.w / 2, 300), window.innerWidth - 300);
+    bar = { position: "fixed", top, left: center };
+  } else if ((s.mode === "edit" || s.mode === "long") && selCss) {
+    // Under the area, also while a long screenshot runs, so Done and the tools
+    // never disappear.
     const H = 52;
     let top = selCss.y + selCss.h + 12;
     if (top + H > window.innerHeight - 8) top = selCss.y - H - 12;
@@ -697,8 +736,14 @@ export function Overlay() {
   }
 
   return (
-    <div className={`stage mode-${s.mode}${s.tall ? " tall" : ""}`} onContextMenu={(e) => e.preventDefault()} onWheel={onWheel}>
-      <div className="sheet" style={sheet}>
+    <div
+      className={`stage mode-${s.mode}${s.tall ? " tall" : ""}`}
+      onContextMenu={(e) => e.preventDefault()}
+      onWheel={onWheel}
+      onScroll={() => st.current.tall && rerender()}
+    >
+      {s.tall && <canvas ref={behindRef} className="behind" aria-hidden />}
+      <div className="sheet" style={sheet} ref={sheetRef}>
       <canvas
         ref={canvasRef}
         className="screen"
@@ -719,12 +764,6 @@ export function Overlay() {
             )}
             <span className="ver">Klik {VERSION}</span>
           </div>
-        </div>
-      )}
-
-      {s.mode === "long" && (
-        <div className="hint">
-          <b>{t.hintScroll}</b> {t.longMore} &nbsp;·&nbsp; <b>Esc</b> {t.longSave} &nbsp;·&nbsp; <b>{t.hintClick}</b> {t.longMark}
         </div>
       )}
 
@@ -760,7 +799,6 @@ export function Overlay() {
               {!small && (
                 <div className="wheel-text">
                   <b>{t.wheelScroll}</b> {t.wheelScrollRest}
-                  <span>{t.wheelEsc}</span>
                 </div>
               )}
             </div>
@@ -912,14 +950,14 @@ export function Overlay() {
         })()}
       </div>
 
-      {s.mode === "edit" && bar && (
+      {(s.mode === "edit" || s.mode === "long") && bar && (
         <div className="bar" style={bar} onPointerDown={(e) => e.stopPropagation()}>
           {TOOLS.map((t) => (
             <button
               key={t.id}
               className={`tool ${s.tool === t.id ? "on" : ""}`}
               title={`${t.label}  (${t.key})`}
-              onClick={() => setTool(t.id)}
+              onClick={() => (s.mode === "long" ? void finishLong("edit").then(() => setTool(t.id)) : setTool(t.id))}
             >
               <Icon name={t.id} />
             </button>
@@ -931,7 +969,7 @@ export function Overlay() {
               className={`swatch ${s.colors[s.tool] === c ? "on" : ""}`}
               style={{ "--c": c } as React.CSSProperties}
               title={t.colour}
-              onClick={() => setColor(c)}
+              onClick={() => (s.mode === "long" ? void finishLong("edit").then(() => setColor(c)) : setColor(c))}
             />
           ))}
           <span className="sep" />
@@ -944,7 +982,11 @@ export function Overlay() {
           {!STUDIO && (
             <>
               <span className="sep" />
-              <button className="tool" title={t.toGallery} onClick={() => void toGallery()}>
+              <button
+                className="tool"
+                title={t.toGallery}
+                onClick={() => void (s.mode === "long" ? finishLong("edit").then(() => toGallery()) : toGallery())}
+              >
                 <Icon name="gallery" />
               </button>
             </>
@@ -960,7 +1002,12 @@ export function Overlay() {
             const flash = s.status === "saved" && Date.now() < s.flashUntil;
             const failed = s.status === "error";
             return (
-              <button className={`done${flash ? " flash" : ""}${failed ? " failed" : ""}`} title={t.doneTitle} onClick={done} aria-live="polite">
+              <button
+                className={`done${flash ? " flash" : ""}${failed ? " failed" : ""}`}
+                title={t.doneTitle}
+                onClick={() => void (s.mode === "long" ? finishLong("save") : done())}
+                aria-live="polite"
+              >
                 {failed ? t.copyFailed : flash ? (<><Icon name="check" /> {t.copied}</>) : t.done}
               </button>
             );

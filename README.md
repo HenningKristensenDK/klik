@@ -14,7 +14,7 @@ Only what you need, and it does that really well.</p>
 
 ## How it works
 
-1. Press **Ctrl+Alt+K**, or right-click the Klik icon on the taskbar and choose **Take screenshot**. The screen freezes. A click on the icon opens Klik Studio.
+1. Press **Ctrl+Alt+S**, or right-click the Klik icon on the taskbar and choose **Take screenshot**. The screen freezes. A click on the icon opens Klik Studio.
 2. **Drag** an area, or click once for the whole screen. It is already on your clipboard.
 3. Mark it up if you like. Every marking updates the clipboard at once.
 4. **Ctrl+V** wherever you are: Teams, Outlook, Word, a browser.
@@ -52,7 +52,7 @@ Klik sends nothing anywhere. Screenshots stay on your PC. Claude only sees a scr
 
 - Windows 10 and 11. No admin rights needed.
 - Windows may say "Windows protected your PC", because the installer isn't signed yet. Click **More info**, then **Run anyway**. A Microsoft Store version is on the way.
-- If another program already uses `Ctrl+Alt+K`, Klik picks a free key. Right-click the Klik icon by the clock to see it.
+- If another program already uses `Ctrl+Alt+S`, Klik picks a free key. Right-click the Klik icon by the clock to see it.
 
 ## What's next
 
