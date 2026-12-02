@@ -805,24 +805,6 @@ mod taskbar {
     }
 }
 
-/// The marker that the welcome (the gallery once, with the pin line) has been
-/// shown: `%APPDATA%\dk.rtpm.klik\welcomed`, Tauri's app data folder.
-fn welcome_marker() -> Option<PathBuf> {
-    let base = std::env::var_os("APPDATA")?;
-    Some(PathBuf::from(base).join(APP_ID).join("welcomed"))
-}
-
-/// The very first start after installing opens the gallery instead of a
-/// screenshot, so a new user sees where screenshots go and can pin Klik.
-/// Starts at login (`Quiet`) and explicit `--shot` stay as they are.
-fn with_welcome(first: Launch, plain_start: bool, welcomed: bool) -> Launch {
-    if !SHOW_STUDIO && first == Launch::Shot && plain_start && !welcomed {
-        Launch::Studio
-    } else {
-        first
-    }
-}
-
 /// The handoff inbox shared with Claude through klik-mcp (same default path).
 fn inbox_dir(app: &AppHandle) -> Result<PathBuf, String> {
     let dir = match std::env::var("KLIK_INBOX_DIR") {
@@ -1029,8 +1011,10 @@ fn studio_capture(app: AppHandle, window: WebviewWindow) -> Result<(), String> {
 }
 
 /// What a start of `klik.exe` asks for: `--shot` a screenshot, `--background`
-/// nothing (start at login), anything else Klik Studio, or a screenshot while
-/// Studio is hidden (one click on the Klik icon = one screenshot).
+/// nothing (start at login), anything else the gallery (Klik Studio's window).
+/// From 1.2.2 a click on the Klik icon (taskbar, Start menu) opens the gallery:
+/// the hotkey takes screenshots, and the taskbar had no other way into the
+/// gallery (Henning's Windows test 2026.11.30).
 #[derive(Debug, Clone, Copy, PartialEq)]
 enum Launch {
     Shot,
@@ -1043,10 +1027,8 @@ fn launch_kind<S: AsRef<str>>(args: &[S]) -> Launch {
         Launch::Shot
     } else if args.iter().any(|a| a.as_ref() == "--background") {
         Launch::Quiet
-    } else if SHOW_STUDIO || args.iter().any(|a| a.as_ref() == "--studio") {
-        Launch::Studio
     } else {
-        Launch::Shot
+        Launch::Studio
     }
 }
 
@@ -1159,13 +1141,14 @@ fn package_start() -> (bool, bool) {
     .unwrap_or((false, false))
 }
 
-/// What the first start does, from its arguments, the welcome marker and
-/// whether Windows started it at login (the MSIX startup task).
-fn first_launch<S: AsRef<str>>(args: &[S], welcomed: bool, at_login: bool) -> Launch {
+/// What the first start does, from its arguments and whether Windows started
+/// it at login (the MSIX startup task). Every plain start opens the gallery,
+/// so the one-time welcome of 1.2.0 (and its marker file) is no longer needed.
+fn first_launch<S: AsRef<str>>(args: &[S], at_login: bool) -> Launch {
     if at_login {
         Launch::Quiet
     } else {
-        with_welcome(launch_kind(args), args.len() <= 1, welcomed)
+        launch_kind(args)
     }
 }
 
@@ -1183,40 +1166,22 @@ mod studio_tests {
 
     #[test]
     fn launch_args_pick_shot_studio_or_quiet() {
-        let plain = if SHOW_STUDIO { Launch::Studio } else { Launch::Shot };
-        assert_eq!(launch_kind(&["klik.exe"]), plain);
+        // A click on the Klik icon: the gallery (1.2.2).
+        assert_eq!(launch_kind(&["klik.exe"]), Launch::Studio);
         assert_eq!(launch_kind(&["klik.exe", "--studio"]), Launch::Studio);
         assert_eq!(launch_kind(&["klik.exe", "--shot"]), Launch::Shot);
         assert_eq!(launch_kind(&["klik.exe", "--background"]), Launch::Quiet);
     }
 
     #[test]
-    fn first_plain_start_opens_the_gallery_once() {
-        if SHOW_STUDIO {
-            return;
-        }
-        // Installer or Start menu, never welcomed: the gallery.
-        assert_eq!(with_welcome(Launch::Shot, true, false), Launch::Studio);
-        // Welcomed before: a screenshot, as always.
-        assert_eq!(with_welcome(Launch::Shot, true, true), Launch::Shot);
-        // An explicit --shot or a start at login is never turned into the gallery.
-        assert_eq!(with_welcome(Launch::Shot, false, false), Launch::Shot);
-        assert_eq!(with_welcome(Launch::Quiet, false, false), Launch::Quiet);
-    }
-
-    #[test]
     fn msix_start_at_login_stays_quiet() {
         // The MSIX startup task starts klik.exe with no arguments: never a
-        // screenshot or the gallery, even before the first welcome.
-        assert_eq!(first_launch(&["klik.exe"], false, true), Launch::Quiet);
-        assert_eq!(first_launch(&["klik.exe"], true, true), Launch::Quiet);
-        // A click on the Start menu entry behaves as before.
-        let plain = if SHOW_STUDIO { Launch::Studio } else { Launch::Shot };
-        assert_eq!(first_launch(&["klik.exe"], true, false), plain);
-        assert_eq!(first_launch(&["klik.exe", "--background"], false, false), Launch::Quiet);
-        if !SHOW_STUDIO {
-            assert_eq!(first_launch(&["klik.exe"], false, false), Launch::Studio);
-        }
+        // screenshot or the gallery.
+        assert_eq!(first_launch(&["klik.exe"], true), Launch::Quiet);
+        // A click on the Klik icon in the Start menu or taskbar: the gallery.
+        assert_eq!(first_launch(&["klik.exe"], false), Launch::Studio);
+        assert_eq!(first_launch(&["klik.exe", "--shot"], false), Launch::Shot);
+        assert_eq!(first_launch(&["klik.exe", "--background"], false), Launch::Quiet);
     }
 
     #[test]
@@ -1386,23 +1351,14 @@ pub fn run() {
     #[cfg(not(windows))]
     let (packaged, at_login) = (false, false);
     PACKAGED.store(packaged, Ordering::SeqCst);
-    let marker = welcome_marker();
-    let welcomed = marker.as_ref().map_or(true, |m| m.exists());
-    let first = first_launch(&args, welcomed, at_login);
-    if !welcomed {
-        if let Some(m) = &marker {
-            if let Some(dir) = m.parent() {
-                let _ = std::fs::create_dir_all(dir);
-            }
-            let _ = std::fs::write(m, b"");
-        }
-    }
+    let first = first_launch(&args, at_login);
     CAPTURE_ON_READY.store(first == Launch::Shot, Ordering::SeqCst);
     #[cfg(windows)]
     set_app_id();
 
     tauri::Builder::default()
-        // A second launch asks the running Klik for a screenshot or Studio.
+        // A second launch (a click on the pinned icon while Klik runs) asks the
+        // running Klik for the gallery, or a screenshot with --shot.
         .plugin(tauri_plugin_single_instance::init(|app, args, _cwd| match launch_kind(&args) {
             Launch::Shot => capture_async(app),
             Launch::Studio => open_studio(app),

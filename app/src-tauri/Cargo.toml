@@ -1,6 +1,6 @@
 [package]
 name = "klik"
-version = "1.2.1"
+version = "1.2.2"
 description = "Klik - enkel screenshot"
 edition = "2021"
 
